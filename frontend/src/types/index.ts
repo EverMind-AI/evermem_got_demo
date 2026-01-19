@@ -17,6 +17,7 @@ export interface Memory {
 export interface Message {
   role: 'user' | 'assistant';
   content: string;
+  followUps?: string[];  // AI-generated follow-up questions
 }
 
 export interface ChatState {
@@ -27,8 +28,9 @@ export interface ChatState {
 }
 
 export interface SSEEvent {
-  type: 'memories' | 'token' | 'done' | 'error';
+  type: 'memories' | 'token' | 'done' | 'followups' | 'error';
   memories?: Memory[];
   token?: string;
   message?: string;
+  followUps?: string[];
 }

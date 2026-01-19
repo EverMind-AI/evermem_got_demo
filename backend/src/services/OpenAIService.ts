@@ -110,6 +110,62 @@ Example format:
   }
 
   /**
+   * Generate follow-up questions based on the conversation
+   */
+  async generateFollowUps(
+    query: string,
+    assistantResponse: string,
+    memories: Memory[]
+  ): Promise<string[]> {
+    try {
+      const memoryContext = memories
+        .slice(0, 3)
+        .map(m => m.subject || m.content.slice(0, 100))
+        .join('; ');
+
+      const response = await this.openai.chat.completions.create({
+        model: this.model,
+        messages: [
+          {
+            role: 'system',
+            content: `You generate follow-up questions for a Q&A about "A Game of Thrones" (Book 1).
+Given the user's question and the assistant's response, suggest 2-3 natural follow-up questions the user might want to ask.
+
+Rules:
+- Questions should be specific and interesting
+- Questions should relate to the current topic or naturally expand on it
+- Keep questions concise (under 15 words each)
+- Return ONLY the questions, one per line, no numbering or bullets`
+          },
+          {
+            role: 'user',
+            content: `User asked: "${query}"
+
+Assistant responded about: ${assistantResponse.slice(0, 500)}
+
+Related context: ${memoryContext}
+
+Generate 2-3 follow-up questions:`
+          }
+        ],
+        max_tokens: 150,
+      });
+
+      const content = response.choices[0]?.message?.content || '';
+      const questions = content
+        .split('\n')
+        .map(q => q.trim())
+        .filter(q => q.length > 0 && q.endsWith('?'))
+        .slice(0, 3);
+
+      return questions;
+    } catch (error) {
+      console.error('Error generating follow-ups:', error);
+      return [];
+    }
+  }
+
+  /**
    * Check if OpenAI API is available
    */
   async isAvailable(): Promise<boolean> {

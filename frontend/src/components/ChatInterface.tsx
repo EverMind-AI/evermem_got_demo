@@ -1,13 +1,14 @@
 import { MessageList } from './MessageList';
 import { ChatInput } from './ChatInput';
 import { ExampleQueries } from './ExampleQueries';
-import { Memory } from '../types';
+import { Memory, Message } from '../types';
 
 interface ChatInterfaceProps {
-  messages: { role: 'user' | 'assistant'; content: string }[];
+  messages: Message[];
   streamingContent: string;
   isLoading: boolean;
   isRetrievingMemories: boolean;
+  isLoadingFollowUps: boolean;
   error: string | null;
   memories: Memory[];
   onSendMessage: (message: string) => void;
@@ -19,6 +20,7 @@ export function ChatInterface({
   streamingContent,
   isLoading,
   isRetrievingMemories,
+  isLoadingFollowUps,
   error,
   memories,
   onSendMessage,
@@ -54,7 +56,15 @@ export function ChatInterface({
         )}
 
         {!showWelcome && (
-          <MessageList messages={messages} streamingContent={streamingContent} isLoading={isLoading} isRetrievingMemories={isRetrievingMemories} memories={memories} />
+          <MessageList
+            messages={messages}
+            streamingContent={streamingContent}
+            isLoading={isLoading}
+            isRetrievingMemories={isRetrievingMemories}
+            isLoadingFollowUps={isLoadingFollowUps}
+            memories={memories}
+            onFollowUpClick={onSendMessage}
+          />
         )}
 
         {error && (

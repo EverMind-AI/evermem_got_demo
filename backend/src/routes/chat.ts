@@ -47,12 +47,14 @@ export function createChatRouter(
       let tokenCount = 0;
 
       try {
+        let fullResponse = '';
         for await (const token of openaiService.streamChatCompletion(
           message,
           memories,
           conversationHistory
         )) {
           res.write(`data: ${JSON.stringify({ type: 'token', token })}\n\n`);
+          fullResponse += token;
           tokenCount++;
         }
 
@@ -61,6 +63,18 @@ export function createChatRouter(
 
         const totalTime = Date.now() - startTime;
         logger.info('OpenAIService', `Response complete: ${tokenCount} tokens in ${totalTime}ms`);
+
+        // Generate follow-up questions asynchronously
+        try {
+          const followUps = await openaiService.generateFollowUps(message, fullResponse, memories);
+          if (followUps.length > 0) {
+            res.write(`data: ${JSON.stringify({ type: 'followups', followUps })}\n\n`);
+            logger.info('OpenAIService', `Generated ${followUps.length} follow-up questions`);
+          }
+        } catch (followUpError) {
+          logger.error('OpenAIService', 'Error generating follow-ups:', followUpError);
+          // Don't fail the response if follow-ups fail
+        }
 
         res.end();
       } catch (streamError) {

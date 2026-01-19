@@ -6,6 +6,7 @@ export interface ChatStreamCallbacks {
   onMemories: (memories: Memory[]) => void;
   onToken: (token: string) => void;
   onDone: () => void;
+  onFollowUps: (followUps: string[]) => void;
   onError: (error: string) => void;
 }
 
@@ -70,6 +71,11 @@ export async function sendChatMessage(
                 break;
               case 'done':
                 callbacks.onDone();
+                break;
+              case 'followups':
+                if (event.followUps) {
+                  callbacks.onFollowUps(event.followUps);
+                }
                 break;
               case 'error':
                 callbacks.onError(event.message || 'An error occurred');

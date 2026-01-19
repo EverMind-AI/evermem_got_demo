@@ -9,6 +9,7 @@ function App() {
     currentMemories,
     isLoading,
     isRetrievingMemories,
+    isLoadingFollowUps,
     error,
     streamingContent,
     sendMessage,
@@ -22,12 +23,13 @@ function App() {
         streamingContent={streamingContent}
         isLoading={isLoading}
         isRetrievingMemories={isRetrievingMemories}
+        isLoadingFollowUps={isLoadingFollowUps}
         error={error}
         memories={currentMemories}
         onSendMessage={sendMessage}
         onClearChat={clearChat}
       />
-      <MemoryPanel memories={currentMemories} isLoading={isLoading} />
+      <MemoryPanel memories={currentMemories} isLoading={isRetrievingMemories} />
     </div>
   );
 }

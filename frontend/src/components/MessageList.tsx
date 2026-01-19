@@ -8,7 +8,9 @@ interface MessageListProps {
   streamingContent: string;
   isLoading: boolean;
   isRetrievingMemories: boolean;
+  isLoadingFollowUps: boolean;
   memories: Memory[];
+  onFollowUpClick: (question: string) => void;
 }
 
 interface CitationProps {
@@ -124,7 +126,7 @@ function CitationContent({ content, memories }: CitationContentProps) {
   return <>{parts}</>;
 }
 
-export function MessageList({ messages, streamingContent, isLoading, isRetrievingMemories, memories }: MessageListProps) {
+export function MessageList({ messages, streamingContent, isLoading, isRetrievingMemories, isLoadingFollowUps, memories, onFollowUpClick }: MessageListProps) {
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const scrollToBottom = () => {
@@ -187,7 +189,7 @@ export function MessageList({ messages, streamingContent, isLoading, isRetrievin
       {messages.map((message, index) => (
         <div key={index} className={`message message-${message.role}`}>
           <div className="message-role">
-            {message.role === 'user' ? 'You' : 'Assistant'}
+            {message.role === 'user' ? 'You' : 'The Maester'}
           </div>
           <div className="message-content">
             {message.role === 'assistant' ? (
@@ -198,12 +200,43 @@ export function MessageList({ messages, streamingContent, isLoading, isRetrievin
               <ReactMarkdown>{message.content}</ReactMarkdown>
             )}
           </div>
+          {message.role === 'assistant' && (
+            <>
+              {/* Show follow-up questions if available */}
+              {message.followUps && message.followUps.length > 0 && (
+                <div className="follow-ups">
+                  <div className="follow-ups-label">Follow-up questions:</div>
+                  <div className="follow-ups-list">
+                    {message.followUps.map((question, qIndex) => (
+                      <button
+                        key={qIndex}
+                        className="follow-up-btn"
+                        onClick={() => onFollowUpClick(question)}
+                        disabled={isLoading}
+                      >
+                        {question}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+              {/* Show loading indicator for follow-ups on the last message */}
+              {isLoadingFollowUps && index === messages.length - 1 && !message.followUps && (
+                <div className="follow-ups follow-ups-loading">
+                  <div className="follow-ups-label">
+                    <span className="follow-ups-spinner"></span>
+                    Generating follow-up questions...
+                  </div>
+                </div>
+              )}
+            </>
+          )}
         </div>
       ))}
 
       {streamingContent && (
         <div className="message message-assistant">
-          <div className="message-role">Assistant</div>
+          <div className="message-role">The Maester</div>
           <div className="message-content">
             <ReactMarkdown components={markdownComponents}>
               {streamingContent}
@@ -215,7 +248,7 @@ export function MessageList({ messages, streamingContent, isLoading, isRetrievin
 
       {isLoading && !streamingContent && (
         <div className="message message-assistant">
-          <div className="message-role">Assistant</div>
+          <div className="message-role">The Maester</div>
           <div className="message-content">
             <span className="typing-indicator">
               {isRetrievingMemories ? 'Retrieving memories...' : 'Thinking...'}

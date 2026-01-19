@@ -363,9 +363,9 @@ export class EverMemOSService implements IMemoryService {
       ''
     );
 
-    // Remove date suffixes like " - January 18, 2026" or " on January 18, 2026"
+    // Remove date suffixes like " - January 18, 2026", ", January 18, 2026", or " on January 18, 2026"
     cleaned = cleaned.replace(
-      /\s*[-–—]\s*(?:January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{1,2},?\s*\d{4}\.?$/i,
+      /\s*[-–—,]\s*(?:January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{1,2},?\s*\d{4}\.?$/i,
       ''
     );
 

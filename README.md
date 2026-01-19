@@ -1,217 +1,186 @@
-# A Song of Ice and Fire Q&A Demo
+# EverMem Story Memory Demo
 
-A demonstration web application showcasing EverMemOS's AI memory infrastructure capabilities through an interactive Q&A experience with "A Song of Ice and Fire" novels.
+A demonstration web application showcasing [EverMem](https://evermind.ai)'s AI memory infrastructure through an interactive Q&A experience with "A Game of Thrones" (Book 1).
 
-**Current Status:** Stage 1 (PoC) - Mock memory implementation with OpenAI-based retrieval
+Ask questions about the book and see how EverMem retrieves relevant passages from memory to ground AI responses in actual text.
 
 ## Features
 
-- Real-time streaming AI chat responses
-- Visual display of retrieved memory excerpts in side panel
-- Dark-themed modern UI
-- Chat history persistence (localStorage)
-- Example queries for quick start
-- Token-by-token streaming with Server-Sent Events (SSE)
+- **Memory-Grounded Responses**: See exactly which book passages are used to answer questions
+- **Real-time Streaming**: Token-by-token AI response streaming via SSE
+- **Interactive Citations**: Click `memory [1]` badges to expand inline excerpts
+- **Follow-up Suggestions**: AI-generated follow-up questions after each response
+- **Dark Theme UI**: Modern, clean interface inspired by EverMind's design
 
 ## Tech Stack
 
-- **Frontend:** React 18 + TypeScript + Vite + Bun
-- **Backend:** Node.js + Express + Bun
-- **AI:** OpenAI GPT-3.5-turbo/GPT-4
-- **Styling:** Custom CSS with dark theme
+- **Frontend**: React 18 + TypeScript + Vite
+- **Backend**: Node.js + Express + Bun
+- **AI**: OpenAI GPT-4 (via OpenRouter)
+- **Memory**: [EverMind Cloud API](https://evermind.ai)
 
-## Prerequisites
+## Quick Start
+
+### Prerequisites
 
 - [Bun](https://bun.sh/) (latest version)
-- Node.js 18+ (for compatibility)
-- OpenAI API key
+- OpenAI API key (or OpenRouter API key)
+- EverMind Cloud API key (apply at [EverMemOS Cloud](https://console.evermind.ai/))
 
-## Setup & Installation
-
-### 1. Install Dependencies
+### Installation
 
 ```bash
-# From the project root
+# Clone the repository
+git clone <repository-url>
+cd evermem-story-demo
+
+# Install dependencies
 bun install
 ```
 
-This will install dependencies for both frontend and backend using Bun workspaces.
+### Configuration
 
-### 2. Configure Environment Variables
-
-**Backend:**
+**Backend** (`backend/.env`):
 
 ```bash
-# Copy the example file
 cp backend/.env.example backend/.env
+```
 
-# Edit backend/.env and add your OpenAI API key
-OPENAI_API_KEY=sk-your-actual-api-key-here
-OPENAI_MODEL=gpt-3.5-turbo  # or gpt-4
+Edit `backend/.env`:
+```bash
+OPENAI_API_KEY=your-openai-or-openrouter-key
+OPENAI_MODEL=openai/gpt-4o
 PORT=3001
 FRONTEND_URL=http://localhost:3000
+
+# EverMind Cloud
+USE_EVERMEMOS=true
+EVERMEMOS_URL=https://api.evermind.ai
+EVERMEMOS_API_KEY=your-evermind-api-key
 ```
 
-**Frontend:**
+**Frontend** (`frontend/.env`):
 
 ```bash
-# Copy the example file
 cp frontend/.env.example frontend/.env
-
-# The default should work, but you can modify if needed
-VITE_API_URL=http://localhost:3001
 ```
 
-### 3. Start the Development Servers
+The default `VITE_API_URL=http://localhost:3001` should work for local development.
 
-**Option 1: Start both frontend and backend together (Recommended)**
+### Running
 
 ```bash
+# Start both frontend and backend
 bun run dev
 ```
 
-**Option 2: Start separately**
-
-```bash
-# Terminal 1 - Backend
-bun run dev:backend
-
-# Terminal 2 - Frontend
-bun run dev:frontend
-```
-
-The application will be available at:
 - Frontend: http://localhost:3000
 - Backend: http://localhost:3001
 
-## Usage
+## Loading Novel Content
 
-1. Open http://localhost:3000 in your browser
-2. You'll see a welcome message with example questions
-3. Click an example query or type your own question about A Song of Ice and Fire
-4. Watch as:
-   - Relevant memories appear in the right panel
-   - The AI streams its response token-by-token in the chat
-5. Continue the conversation - chat history is preserved
-6. Click "Clear" to reset the conversation
+Before using the demo, you need to load novel content into EverMind Cloud.
+
+### Quick Test with Sample
+
+A sample file with 5 chapters is included for testing:
+
+```bash
+bun run load-novel-cloud \
+  --file sample/got-sample.txt \
+  --book-title "A Game of Thrones" \
+  --book-abbrev "got" \
+  --api-key YOUR_EVERMIND_API_KEY
+```
+
+### Full Book
+
+For the complete experience, obtain the full novel text file and load it:
+
+```bash
+bun run load-novel-cloud \
+  --file path/to/got.txt \
+  --book-title "A Game of Thrones" \
+  --book-abbrev "got" \
+  --api-key YOUR_EVERMIND_API_KEY
+```
+
+The script:
+- Detects chapter boundaries automatically (PROLOGUE, character names in caps)
+- Splits text into paragraphs
+- Uploads to EverMind Cloud with metadata
+- Supports resumption if interrupted
 
 ## Project Structure
 
 ```
-qa-book-demo/
-├── frontend/               # React frontend application
+├── frontend/                # React frontend
 │   ├── src/
-│   │   ├── components/    # React components
-│   │   ├── hooks/         # Custom React hooks
-│   │   ├── services/      # API service layer
-│   │   ├── types/         # TypeScript type definitions
-│   │   ├── App.tsx        # Main App component
-│   │   └── main.tsx       # Entry point
-│   └── package.json
-├── backend/               # Express backend server
+│   │   ├── components/     # UI components
+│   │   ├── hooks/          # Custom React hooks
+│   │   ├── services/       # API client
+│   │   └── types/          # TypeScript types
+│   └── public/             # Static assets
+├── backend/                 # Express backend
 │   ├── src/
-│   │   ├── routes/        # API routes
-│   │   ├── services/      # Business logic services
-│   │   ├── data/          # Mock data
-│   │   ├── utils/         # Utility functions
-│   │   └── server.ts      # Server entry point
-│   └── package.json
-├── package.json           # Root workspace config
-└── README.md
+│   │   ├── routes/         # API endpoints
+│   │   ├── services/       # Business logic
+│   │   └── utils/          # Utilities
+├── scripts/                 # CLI tools
+│   ├── load-novel-cloud.ts # Load novel to EverMind
+│   └── clear-memories-cloud.ts
+└── sample/                  # Sample data for testing
+    └── got-sample.txt      # 5 chapters from Book 1
 ```
 
-## Stage 1 (PoC) Implementation Details
+## API Endpoints
 
-### Mock Memory System
+| Endpoint | Method | Description |
+|----------|--------|-------------|
+| `/api/chat` | POST | Main chat endpoint (SSE streaming) |
+| `/api/health` | GET | Health check |
 
-The current implementation uses hardcoded novel excerpts (30 real paragraphs from the books) stored in `backend/src/data/mockMemories.ts`.
+### Chat Endpoint
 
-When a user asks a question:
-1. The query is sent to OpenAI API to select the most relevant memories
-2. 3-5 most relevant excerpts are returned
-3. These memories are used as context for the LLM response
+Streams responses via Server-Sent Events:
 
-### API Endpoints
+```typescript
+// Event types
+{ type: 'memories', memories: Memory[] }  // Retrieved passages
+{ type: 'token', token: string }          // Response token
+{ type: 'done' }                          // Response complete
+{ type: 'followups', followUps: string[] } // Suggested questions
+{ type: 'error', message: string }        // Error occurred
+```
 
-**POST /api/chat** - Main chat endpoint (SSE streaming)
-- Retrieves relevant memories
-- Streams AI response token-by-token
-- Returns memories, tokens, and completion events
-
-**GET /api/health** - Health check
-- Checks backend, OpenAI, and memory service status
-
-## Development Commands
+## Development
 
 ```bash
-# Start development servers
+# Start dev servers
 bun run dev
 
-# Start frontend only
+# Frontend only
 bun run dev:frontend
 
-# Start backend only
+# Backend only
 bun run dev:backend
 
-# Type checking
+# Type check
 bun run type-check
 
-# Linting
+# Lint
 bun run lint
-
-# Build for production
-bun run build
 ```
-
-## Stage 2 Roadmap
-
-The next stage will integrate with the real EverMemOS system:
-
-1. Investigate EverMemOS API (localhost:8001)
-2. Implement `EverMemOSService` class
-3. Create novel loading CLI script
-4. Add environment variable toggle between mock and real
-5. Test with full novel content
-
-See `PRD.md` for complete specifications.
-
-## Troubleshooting
-
-### Frontend can't connect to backend
-
-- Verify backend is running on port 3001
-- Check CORS settings in `backend/src/server.ts`
-- Ensure `VITE_API_URL` in frontend/.env matches backend URL
-
-### OpenAI API errors
-
-- Verify your API key is valid and has credits
-- Check rate limits for your OpenAI account
-- Try switching to `gpt-3.5-turbo` if using `gpt-4`
-
-### Streaming not working
-
-- Check browser console for errors
-- Verify SSE connection in Network tab
-- Ensure no proxy/firewall blocking SSE
-
-### Chat history not persisting
-
-- Check browser localStorage is enabled
-- Open DevTools → Application → Local Storage
-- Look for `chat_history` key
 
 ## Contributing
 
-This is a demo project. For production use, consider:
-- Adding proper error boundaries
-- Implementing retry logic
-- Adding rate limiting
-- Using a real database for chat history
-- Adding authentication
-- Optimizing bundle size
-- Adding tests
+Contributions are welcome! Please feel free to submit a Pull Request.
 
 ## License
 
 MIT
+
+## Acknowledgments
+
+- [EverMind](https://evermind.ai) for the memory infrastructure
+- George R.R. Martin for "A Song of Ice and Fire"

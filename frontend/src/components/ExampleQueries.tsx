@@ -4,10 +4,10 @@ interface ExampleQueriesProps {
 }
 
 const EXAMPLE_QUERIES = [
-  'What happened to the Night\'s Watch rangers beyond the Wall?',
-  'How did the Stark children find the direwolf pups?',
-  'What news did Catelyn bring to Ned in the godswood?',
-  'Who is Khal Drogo and how did Daenerys meet him?',
+  'Why did Ned Stark execute the deserter from the Night\'s Watch?',
+  'What happened at the tournament of the Hand in King\'s Landing?',
+  'How did Daenerys transform from a timid girl to a Khaleesi?',
+  'What secrets did Ned uncover about Jon Arryn\'s death?',
 ];
 
 export function ExampleQueries({ onSelectQuery, disabled }: ExampleQueriesProps) {

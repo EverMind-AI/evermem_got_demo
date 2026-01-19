@@ -10,6 +10,7 @@ export function useChat() {
   const [currentMemories, setCurrentMemories] = useState<Memory[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [isRetrievingMemories, setIsRetrievingMemories] = useState(false);
+  const [isLoadingFollowUps, setIsLoadingFollowUps] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [streamingContent, setStreamingContent] = useState('');
 
@@ -52,6 +53,7 @@ export function useChat() {
       setIsLoading(true);
       setIsRetrievingMemories(true);
       setStreamingContent('');
+      setCurrentMemories([]); // Clear memories to show loading state
 
       // Add user message
       const userMessage: Message = { role: 'user', content };
@@ -73,7 +75,7 @@ export function useChat() {
             setStreamingContent(assistantContent);
           },
           onDone: () => {
-            // Add complete assistant message
+            // Add complete assistant message (follow-ups will be added when received)
             const assistantMessage: Message = {
               role: 'assistant',
               content: assistantContent,
@@ -83,11 +85,27 @@ export function useChat() {
             saveChatHistory(finalMessages);
             setStreamingContent('');
             setIsLoading(false);
+            setIsLoadingFollowUps(true); // Start loading follow-ups
+          },
+          onFollowUps: (followUps) => {
+            setIsLoadingFollowUps(false);
+            // Update the last assistant message with follow-ups
+            setMessages(prev => {
+              if (prev.length === 0) return prev;
+              const updated = [...prev];
+              const lastIndex = updated.length - 1;
+              if (updated[lastIndex].role === 'assistant') {
+                updated[lastIndex] = { ...updated[lastIndex], followUps };
+                saveChatHistory(updated);
+              }
+              return updated;
+            });
           },
           onError: (errorMessage) => {
             setError(errorMessage);
             setIsLoading(false);
             setIsRetrievingMemories(false);
+            setIsLoadingFollowUps(false);
             setStreamingContent('');
           },
         });
@@ -95,6 +113,7 @@ export function useChat() {
         setError(err instanceof Error ? err.message : 'An error occurred');
         setIsLoading(false);
         setIsRetrievingMemories(false);
+        setIsLoadingFollowUps(false);
         setStreamingContent('');
       }
     },
@@ -115,6 +134,7 @@ export function useChat() {
     currentMemories,
     isLoading,
     isRetrievingMemories,
+    isLoadingFollowUps,
     error,
     streamingContent,
     sendMessage,

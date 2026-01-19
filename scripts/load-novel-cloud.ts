@@ -507,13 +507,18 @@ async function saveParagraphWithRetry(
       const isLastAttempt = attempt === maxRetries;
       const errorMsg = error instanceof Error ? error.message : String(error);
 
+      // Determine error type for better logging
+      const isTimeout = errorMsg.includes('timeout') || errorMsg.includes('abort');
+      const errorType = isTimeout ? 'timeout' : 'error';
+
       if (isLastAttempt) {
         return { success: false, error: errorMsg };
       }
 
       // Exponential backoff: 1s, 2s, 4s
       const delayMs = Math.pow(2, attempt - 1) * 1000;
-      console.log(`  ⚠ Retry ${attempt}/${maxRetries} after ${delayMs}ms...`);
+      console.log(`  ⚠ Retry ${attempt}/${maxRetries} (${errorType}) after ${delayMs}ms...`);
+      console.log(`    Error: ${errorMsg}`);
       await new Promise(resolve => setTimeout(resolve, delayMs));
     }
   }
