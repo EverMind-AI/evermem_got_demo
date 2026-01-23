@@ -1,6 +1,5 @@
-import { useChat } from './hooks/useChat';
-import { ChatInterface } from './components/ChatInterface';
-import { MemoryPanel } from './components/MemoryPanel';
+import { useCompareChat } from './hooks/useCompareChat';
+import { ComparisonChatInterface } from './components/ComparisonChatInterface';
 import './App.css';
 
 function App() {
@@ -11,16 +10,16 @@ function App() {
     isRetrievingMemories,
     isLoadingFollowUps,
     error,
-    streamingContent,
+    comparison,
     sendMessage,
     clearChat,
-  } = useChat();
+  } = useCompareChat();
 
   return (
-    <div className="app">
-      <ChatInterface
+    <div className="app comparison-mode">
+      <ComparisonChatInterface
         messages={messages}
-        streamingContent={streamingContent}
+        comparison={comparison}
         isLoading={isLoading}
         isRetrievingMemories={isRetrievingMemories}
         isLoadingFollowUps={isLoadingFollowUps}
@@ -29,7 +28,6 @@ function App() {
         onSendMessage={sendMessage}
         onClearChat={clearChat}
       />
-      <MemoryPanel memories={currentMemories} isLoading={isRetrievingMemories} />
     </div>
   );
 }

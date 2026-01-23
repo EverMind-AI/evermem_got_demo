@@ -1,14 +1,17 @@
 # EverMem Story Memory Demo
 
+> Built on [EverMemOS](https://github.com/EverMind-AI/EverMemOS/) - Open-source AI memory infrastructure
+
 A demonstration web application showcasing [EverMem](https://evermind.ai)'s AI memory infrastructure through an interactive Q&A experience with "A Game of Thrones" (Book 1).
 
-Ask questions about the book and see how EverMem retrieves relevant passages from memory to ground AI responses in actual text.
+Ask questions about the book and watch two AI responses stream side-by-side: one **with memory** using EverMem to retrieve relevant passages, and one **without memory** using only the LLM's training data. See the difference memory makes.
 
 ## Features
 
+- **Side-by-Side Comparison**: Watch two responses stream simultaneously - with and without memory context
 - **Memory-Grounded Responses**: See exactly which book passages are used to answer questions
 - **Real-time Streaming**: Token-by-token AI response streaming via SSE
-- **Interactive Citations**: Click `memory [1]` badges to expand inline excerpts
+- **Interactive Memory Chips**: Hover over memory chips to see full excerpt details and metadata
 - **Follow-up Suggestions**: AI-generated follow-up questions after each response
 - **Dark Theme UI**: Modern, clean interface inspired by EverMind's design
 
@@ -16,7 +19,7 @@ Ask questions about the book and see how EverMem retrieves relevant passages fro
 
 - **Frontend**: React 18 + TypeScript + Vite
 - **Backend**: Node.js + Express + Bun
-- **AI**: OpenAI GPT-4 (via OpenRouter)
+- **AI**: Claude Haiku (via OpenRouter)
 - **Memory**: [EverMind Cloud API](https://evermind.ai)
 
 ## Quick Start
@@ -48,8 +51,8 @@ cp backend/.env.example backend/.env
 
 Edit `backend/.env`:
 ```bash
-OPENAI_API_KEY=your-openai-or-openrouter-key
-OPENAI_MODEL=openai/gpt-4o
+OPENAI_API_KEY=your-openrouter-api-key
+OPENAI_MODEL=anthropic/claude-3-haiku
 PORT=3001
 FRONTEND_URL=http://localhost:3000
 
@@ -133,26 +136,6 @@ The script:
     └── got-sample.txt      # 5 chapters from Book 1
 ```
 
-## API Endpoints
-
-| Endpoint | Method | Description |
-|----------|--------|-------------|
-| `/api/chat` | POST | Main chat endpoint (SSE streaming) |
-| `/api/health` | GET | Health check |
-
-### Chat Endpoint
-
-Streams responses via Server-Sent Events:
-
-```typescript
-// Event types
-{ type: 'memories', memories: Memory[] }  // Retrieved passages
-{ type: 'token', token: string }          // Response token
-{ type: 'done' }                          // Response complete
-{ type: 'followups', followUps: string[] } // Suggested questions
-{ type: 'error', message: string }        // Error occurred
-```
-
 ## Development
 
 ```bash
@@ -171,10 +154,6 @@ bun run type-check
 # Lint
 bun run lint
 ```
-
-## Contributing
-
-Contributions are welcome! Please feel free to submit a Pull Request.
 
 ## License
 

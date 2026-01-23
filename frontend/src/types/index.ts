@@ -28,9 +28,21 @@ export interface ChatState {
 }
 
 export interface SSEEvent {
-  type: 'memories' | 'token' | 'done' | 'followups' | 'error';
+  type: 'memories' | 'token' | 'done' | 'followups' | 'error' | 'complete';
+  stream?: 'withMemory' | 'withoutMemory';
   memories?: Memory[];
   token?: string;
   message?: string;
   followUps?: string[];
+}
+
+export interface ComparisonStreamState {
+  content: string;
+  isStreaming: boolean;
+  isDone: boolean;
+}
+
+export interface ComparisonState {
+  withMemory: ComparisonStreamState;
+  withoutMemory: ComparisonStreamState;
 }

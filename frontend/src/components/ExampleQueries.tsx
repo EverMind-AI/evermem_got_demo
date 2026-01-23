@@ -4,10 +4,10 @@ interface ExampleQueriesProps {
 }
 
 const EXAMPLE_QUERIES = [
-  'Why did Ned Stark execute the deserter from the Night\'s Watch?',
-  'What happened at the tournament of the Hand in King\'s Landing?',
-  'How did Daenerys transform from a timid girl to a Khaleesi?',
-  'What secrets did Ned uncover about Jon Arryn\'s death?',
+  'What body parts did Gared lose to the cold in the prologue?',
+  'What did Gendry make at Tobho Mott\'s forge?',
+  'What ship brought Catelyn to King\'s Landing and how many oars did it have?',
+  'What is Lord Beric Dondarrion\'s house sigil?',
 ];
 
 export function ExampleQueries({ onSelectQuery, disabled }: ExampleQueriesProps) {

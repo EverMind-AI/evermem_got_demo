@@ -9,9 +9,10 @@ export interface Message {
 export class OpenAIService {
   private openai: OpenAI;
   private model: string;
-  private systemPrompt: string;
+  private systemPromptWithMemory: string;
+  private systemPromptWithoutMemory: string;
 
-  constructor(apiKey: string, model: string = 'openai/gpt-5.2') {
+  constructor(apiKey: string, model: string = 'anthropic/claude-3-haiku') {
     this.openai = new OpenAI({
       apiKey,
       baseURL: 'https://openrouter.ai/api/v1',
@@ -21,18 +22,35 @@ export class OpenAIService {
       }
     });
     this.model = model;
-    this.systemPrompt = `You are an expert on "A Game of Thrones" (Book 1) by George R.R. Martin.
+
+    // System prompt when memories are provided
+    this.systemPromptWithMemory = `You are an expert on "A Game of Thrones" (Book 1) by George R.R. Martin.
 You have access to numbered excerpts from the book to answer user questions accurately.
 
 Guidelines:
-- Use the provided memory excerpts to answer questions with specific details from the text.
+- ONLY use the provided memory excerpts to answer questions. Do NOT add information from general knowledge.
 - When your answer is based on a specific memory, cite it using [1], [2], etc. at the end of the relevant sentence or paragraph.
 - You can cite multiple sources for the same statement, e.g., [1][2].
-- If information comes from your general knowledge (not found in the provided memories), you may still answer but mention that it's from general knowledge.
-- Be concise and accurate.
+- If the provided memories don't contain enough information to fully answer the question, just answer with what's available in the memories.
+- Be concise and accurate. Stick strictly to what's in the excerpts.
 
 Example format:
 "Ned Stark executed the deserter before the family discovered the direwolves [1]. The pups were found near their dead mother [2]."
+`;
+
+    // System prompt when no memories are provided (general knowledge only)
+    this.systemPromptWithoutMemory = `You are a helpful assistant answering questions about "A Game of Thrones" (Book 1) by George R.R. Martin.
+
+IMPORTANT CONSTRAINTS:
+- You must ONLY use knowledge from your training data. Do NOT search the internet, use tools, or access any external sources.
+- Answer based solely on what you remember from your training about the book.
+- If you don't remember specific details (exact quotes, chapter numbers, minor character names, specific scenes), be honest and say you're not certain rather than guessing.
+- Do NOT make up specific details like page numbers, exact quotes, or precise plot points if you're unsure.
+
+Guidelines:
+- Provide a helpful answer using your general knowledge of the story, characters, and plot.
+- Be concise and conversational.
+- It's okay to give a general answer if you don't recall specifics.
 `;
   }
 
@@ -44,9 +62,15 @@ Example format:
     memories: Memory[],
     conversationHistory: Message[] = []
   ): AsyncGenerator<string, void, unknown> {
+    // Use appropriate system prompt based on whether memories are provided
+    // Same model is used for both to show that the difference comes from memory, not model
+    const systemPrompt = memories.length > 0
+      ? this.systemPromptWithMemory
+      : this.systemPromptWithoutMemory;
+
     // Build the messages array with sliding window
     const messages: Message[] = [
-      { role: 'system', content: this.systemPrompt },
+      { role: 'system', content: systemPrompt },
     ];
 
     // Add memories as context with citation numbers
