@@ -6,6 +6,8 @@ A demonstration web application showcasing [EverMem](https://evermind.ai)'s AI m
 
 Ask questions about the book and watch two AI responses stream side-by-side: one **with memory** using EverMem to retrieve relevant passages, and one **without memory** using only the LLM's training data. See the difference memory makes.
 
+![Demo Screenshot](screenshot.png)
+
 ## Features
 
 - **Side-by-Side Comparison**: Watch two responses stream simultaneously - with and without memory context

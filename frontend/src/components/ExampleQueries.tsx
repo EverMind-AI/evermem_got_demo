@@ -4,10 +4,10 @@ interface ExampleQueriesProps {
 }
 
 const EXAMPLE_QUERIES = [
-  'What body parts did Gared lose to the cold in the prologue?',
-  'What did Gendry make at Tobho Mott\'s forge?',
-  'What ship brought Catelyn to King\'s Landing and how many oars did it have?',
-  'What is Lord Beric Dondarrion\'s house sigil?',
+  'What body parts did Gared lose to the cold?',
+  'How many years had Will been on the Wall before the prologue events?',
+  'What was Ser Waymar Royce\'s cloak made of?',
+  'Describe the Other\'s sword that fought Ser Waymar.',
 ];
 
 export function ExampleQueries({ onSelectQuery, disabled }: ExampleQueriesProps) {

@@ -83,7 +83,14 @@ Guidelines:
           const source = chapterInfo
             ? `${m.metadata.bookTitle} - ${chapterInfo}`
             : m.metadata.bookTitle;
-          return `[${index + 1}] ${source}\n${m.content}`;
+
+          // Include both summary and original text for better context
+          let content = `Summary: ${m.content}`;
+          if (m.originalContent) {
+            content += `\n\nOriginal Text:\n${m.originalContent}`;
+          }
+
+          return `[${index + 1}] ${source}\n${content}`;
         })
         .join('\n\n');
 
