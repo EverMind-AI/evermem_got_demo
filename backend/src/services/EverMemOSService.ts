@@ -2,11 +2,17 @@ import type { IMemoryService, Memory } from './IMemoryService';
 
 interface EverMemOSMemoryItem {
   memory_type: string;
-  summary: string;
+  summary: string | null;
   subject?: string;      // Concise title/headline
   episode?: string;      // Detailed narrative with timestamps
-  message_id: string;
-  timestamp: string;
+  user_id?: string;
+  timestamp?: string;
+  group_id?: string | null;
+  group_name?: string | null;
+  keywords?: string[] | null;
+  linked_entities?: string[] | null;
+  score?: number | null;
+  original_data?: OriginalDataItem[];  // Nested inside each memory item
   [key: string]: unknown;
 }
 
@@ -24,23 +30,26 @@ interface OriginalDataItem {
   messages: OriginalDataMessage[];
 }
 
+interface ProfileSearchItem {
+  item_type: 'explicit_info' | 'implicit_trait';
+  category?: string;
+  trait_name?: string;
+  description: string;
+  score: number;
+}
+
 interface EverMemOSSearchResponse {
-  memories: Array<{
-    [groupKey: string]: EverMemOSMemoryItem[];
-  }>;
-  scores: Array<{
-    [groupKey: string]: number[];
-  }>;
-  result?: {
-    memories: Array<{
-      [groupKey: string]: EverMemOSMemoryItem[];
-    }>;
-    scores: Array<{
-      [groupKey: string]: number[];
-    }>;
-    original_data?: Array<{
-      [groupKey: string]: OriginalDataItem[][];
-    }>;
+  status: string;
+  message?: string;
+  result: {
+    profiles: ProfileSearchItem[];
+    memories: EverMemOSMemoryItem[];
+    total_count: number;
+    scores: number[];
+    has_more: boolean;
+    pending_messages?: unknown[];
+    query_metadata?: unknown;
+    metadata?: unknown;
   };
 }
 
@@ -99,27 +108,25 @@ export class EverMemOSService implements IMemoryService {
    */
   async retrieveMemories(query: string, limit: number = 5): Promise<Memory[]> {
     try {
-      const searchUrl = `${this.baseUrl}/api/v1/memories/search`;
+      const searchUrl = `${this.baseUrl}/api/v0/memories/search`;
 
       const params = new URLSearchParams({
         query,
         retrieve_method: 'hybrid',
         top_k: limit.toString(),
+        include_metadata: 'true',
       });
 
-      // Add group_id for cloud mode
+      // Add group_ids for cloud mode
       if (this.isCloudMode) {
-        params.set('group_id', this.groupId);
+        params.set('group_ids', this.groupId);
       }
 
-      const headers: Record<string, string> = {
-        'Content-Type': 'application/json',
-      };
+      const headers: Record<string, string> = {};
 
-      // Add auth headers for cloud mode
+      // Add auth header for cloud mode
       if (this.apiKey) {
         headers['Authorization'] = `Bearer ${this.apiKey}`;
-        headers['X-API-Key'] = this.apiKey;
       }
 
       const response = await fetch(`${searchUrl}?${params}`, {
@@ -149,7 +156,6 @@ export class EverMemOSService implements IMemoryService {
       const headers: Record<string, string> = {};
       if (this.apiKey) {
         headers['Authorization'] = `Bearer ${this.apiKey}`;
-        headers['X-API-Key'] = this.apiKey;
       }
 
       const response = await fetch(`${this.baseUrl}/health`, {
@@ -177,36 +183,22 @@ export class EverMemOSService implements IMemoryService {
   private mapSearchResultsToMemories(data: EverMemOSSearchResponse): Memory[] {
     const memories: Memory[] = [];
 
-    // Handle both direct structure and nested under 'result'
-    const memoriesData = data.result?.memories || data.memories;
-    const scoresData = data.result?.scores || data.scores;
-    const originalData = data.result?.original_data;
-
-    if (!memoriesData || memoriesData.length === 0) {
+    const result = data.result;
+    if (!result || !result.memories || result.memories.length === 0) {
       return memories;
     }
 
-    // Flatten the nested structure
-    for (let i = 0; i < memoriesData.length; i++) {
-      const memoryGroup = memoriesData[i];
-      const scoreGroup = scoresData?.[i] || {};
-      const originalGroup = originalData?.[i];
+    const memoryItems = result.memories;
+    const scores = result.scores || [];
 
-      for (const [groupKey, memoryItems] of Object.entries(memoryGroup)) {
-        const scores = scoreGroup[groupKey] || [];
-        const originals = originalGroup?.[groupKey] || [];
+    for (let i = 0; i < memoryItems.length; i++) {
+      const item = memoryItems[i];
+      const score = item.score ?? scores[i] ?? 0;
+      const originalContents = item.original_data || [];
 
-        for (let j = 0; j < memoryItems.length; j++) {
-          const item = memoryItems[j];
-          const score = scores[j] || 0;
-          // Get original content from corresponding original_data
-          const originalContents = originals[j] || [];
-
-          const memory = this.mapMemoryItem(item, score, originalContents);
-          if (memory) {
-            memories.push(memory);
-          }
-        }
+      const memory = this.mapMemoryItem(item, score, originalContents);
+      if (memory) {
+        memories.push(memory);
       }
     }
 
@@ -256,7 +248,7 @@ export class EverMemOSService implements IMemoryService {
       const originalContent = cleanedTexts.join('\n\n');
 
       // Generate a unique ID
-      const memoryId = firstMessageId || item.message_id || `memory-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+      const memoryId = firstMessageId || `memory-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 
       // Clean summary by removing date artifacts
       const cleanedSummary = this.cleanDateArtifacts(item.summary || '');

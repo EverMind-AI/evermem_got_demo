@@ -447,7 +447,6 @@ async function checkHealth(apiUrl: string, apiKey: string): Promise<boolean> {
       method: 'GET',
       headers: {
         'Authorization': `Bearer ${apiKey}`,
-        'X-API-Key': apiKey,
       },
       signal: AbortSignal.timeout(5000),
     });
@@ -485,12 +484,11 @@ async function saveParagraphWithRetry(
 
   for (let attempt = 1; attempt <= maxRetries; attempt++) {
     try {
-      const response = await fetch(`${apiUrl}/api/v1/memories`, {
+      const response = await fetch(`${apiUrl}/api/v0/memories`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${apiKey}`,
-          'X-API-Key': apiKey,
         },
         body: JSON.stringify(request),
         signal: AbortSignal.timeout(30000), // 30 second timeout for cloud API

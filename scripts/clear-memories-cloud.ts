@@ -179,12 +179,11 @@ async function deleteMemories(apiUrl: string, apiKey: string, groupId: string): 
     group_id: groupId,  // Specific group to delete, or "__all__" for everything
   };
 
-  const response = await fetch(`${apiUrl}/api/v1/memories`, {
+  const response = await fetch(`${apiUrl}/api/v0/memories`, {
     method: 'DELETE',
     headers: {
       'Content-Type': 'application/json',
       'Authorization': `Bearer ${apiKey}`,
-      'X-API-Key': apiKey,
     },
     body: JSON.stringify(requestBody),
     signal: AbortSignal.timeout(30000),
@@ -225,7 +224,6 @@ async function checkHealth(apiUrl: string, apiKey: string): Promise<boolean> {
       method: 'GET',
       headers: {
         'Authorization': `Bearer ${apiKey}`,
-        'X-API-Key': apiKey,
       },
       signal: AbortSignal.timeout(5000),
     });
@@ -273,7 +271,7 @@ async function main() {
     console.log(`📦 Deleting memories for group_id: "${args.groupId}"...`);
 
     if (args.dryRun) {
-      console.log(`  Would send DELETE request to ${args.apiUrl}/api/v1/memories`);
+      console.log(`  Would send DELETE request to ${args.apiUrl}/api/v0/memories`);
       console.log(`  With body: {"event_id": "__all__", "user_id": "__all__", "group_id": "${args.groupId}"}`);
     } else {
       try {
